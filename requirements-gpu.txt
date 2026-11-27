@@ -1,0 +1,14 @@
+# GPU build (NVIDIA, CUDA 13; the torch wheel brings its CUDA libraries, the host needs a recent driver).
+# As on Roihu (MD-roihu-slurm/pipelines/nafrec/setup.sh): nafrec + onnxruntime, without nafrec's
+# [gpu] extra, whose TensorRT packages are only needed with --enable_tensorrt.
+--extra-index-url https://download.pytorch.org/whl/cu132
+torch==2.15.0+cu132
+torchvision==0.29.2+cu132
+
+nafrec==0.4.1
+onnxruntime
+
+fastapi==0.165.0
+uvicorn==0.54.0
+python-multipart==0.0.34
+python-dotenv==1.2.4

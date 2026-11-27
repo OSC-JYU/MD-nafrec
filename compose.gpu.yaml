@@ -1,0 +1,13 @@
+# GPU override: podman-compose -f compose.yaml -f compose.gpu.yaml up -d --build
+services:
+  md-nafrec:
+    image: localhost/messydesk/md-nafrec-gpu:local
+    build:
+      context: .
+      dockerfile: Dockerfile.gpu
+    environment:
+      DEVICE: cuda
+    # podman (NVIDIA CDI). With docker compose use instead:
+    #   deploy: {resources: {reservations: {devices: [{driver: nvidia, count: all, capabilities: [gpu]}]}}}
+    devices:
+      - nvidia.com/gpu=all

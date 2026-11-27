@@ -1,0 +1,28 @@
+{
+  "id": "md-nafrec",
+  "adapter": "elg",
+  "name": "NAFRec HTR",
+  "description": "Text recognition for historical page images: line detection and the National Archives' multicentury model for Finnish and Swedish handwriting and print (1500s-1900s). Gives a PAGE XML with the text and the position of every line. Runs on MessyDesk's own server.",
+  "category": "ml",
+  "source_url": "https://github.com/Kansallisarkisto-AI/nafrec",
+  "local_url": "http://localhost:9016",
+  "supported_types": [
+    "image"
+  ],
+  "supported_formats": [
+    "jpg",
+    "jpeg",
+    "png",
+    "tif",
+    "tiff"
+  ],
+  "tasks": {
+    "htr": {
+      "name": "Recognise text (historical Finnish and Swedish)",
+      "description": "Finds the text lines on the page and reads them. Result: a PAGE XML file per page, shown as text or on top of the image. Make plain text files from them with \"PAGE XML to text\".",
+      "info": "Text recognised with nafrec",
+      "behaviour": "one-to-many",
+      "output_set": "Recognised text"
+    }
+  }
+}

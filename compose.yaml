@@ -1,0 +1,58 @@
+name: md-nafrec
+
+# CPU by default. For an NVIDIA GPU:
+#   podman-compose -f compose.yaml -f compose.gpu.yaml up -d --build
+
+services:
+
+  md-nafrec:
+    image: localhost/messydesk/md-nafrec:local
+    build: .
+    restart: unless-stopped
+    environment:
+      SERVICE_LOCAL_URL: http://md-nafrec:9016
+      NAFREC_OPTIONS: ${NAFREC_OPTIONS:-}
+      PRELOAD_MODELS: "true"
+    volumes:
+      - nafrec-models:/models:z
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9016/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      default:
+        aliases: [md-nafrec]
+
+  consumer-nafrec:
+    image: localhost/messydesk/md-consumer:local
+    build: ${MD_CONSUMERS_DIR:-../MD-consumers}
+    restart: unless-stopped
+    depends_on:
+      md-nafrec:
+        condition: service_healthy
+    volumes:
+      - md-data:/md/data:z
+    # Same SELinux level as every container on md-data (see MessyDesk/local/compose.yaml).
+    security_opt:
+      - label=level:s0:c100,c200
+    tmpfs:
+      - /src/data:mode=1777
+    environment:
+      MD_URL: ${MD_URL:-http://backend:8200}
+      SERVICE_TOKEN: ${SERVICE_TOKEN:-change-me-too}
+      MD_PATH: /md
+      TOPIC: md-nafrec
+      DEV_URL: http://md-nafrec:9016
+
+networks:
+  default:
+    name: ${MESSYDESK_NETWORK:-messydesk_default}
+    external: true
+
+volumes:
+  md-data:
+    name: ${MESSYDESK_DATA_VOLUME:-messydesk_md-data}
+    external: true
+  nafrec-models:

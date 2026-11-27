@@ -1,0 +1,26 @@
+# GPU image (NVIDIA). The torch wheel brings the CUDA libraries; run with a GPU device
+# (podman: --device nvidia.com/gpu=all, docker: --gpus all).
+FROM python:3.12-slim
+
+WORKDIR /app
+
+ENV PYTHONUNBUFFERED=1 \
+    DEVICE=cuda \
+    MODELS_DIR=/models \
+    HF_HOME=/models/hf \
+    NVIDIA_VISIBLE_DEVICES=all \
+    NVIDIA_DRIVER_CAPABILITIES=compute,utility
+
+RUN apt-get update && apt-get install -y --no-install-recommends libglib2.0-0 libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements-gpu.txt .
+RUN pip install --no-cache-dir -r requirements-gpu.txt
+
+COPY api.py service.json ./
+COPY help/index.md ./help/index.md
+RUN mkdir -p /app/output /app/uploads /models
+
+EXPOSE 9016
+
+CMD ["python", "api.py"]
